@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AERO - Anti-gravity Comic Reader</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body>
+  
+  <!-- Upload View -->
+  <div id="upload-view" class="view active">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="upload-container glass-panel">
+      <h1 class="logo">AERO</h1>
+      <p class="subtitle">Anti-gravity Comic Experience</p>
+      
+      <div id="drop-zone" class="drop-zone">
+        <i class="material-icons-round">cloud_upload</i>
+        <p>Drag & Drop files or folders here</p>
+        <span class="divider">or</span>
+        <div style="display:flex; gap: 16px;">
+          <button id="browse-btn" class="btn primary-btn">Browse Files</button>
+          <button id="browse-folder-btn" class="btn primary-btn">Browse Folder</button>
+        </div>
+        <input type="file" id="file-input" accept=".cbz,.cbr,.pdf,application/zip,application/x-zip-compressed,application/pdf,application/x-rar-compressed" multiple hidden>
+        <input type="file" id="folder-input" webkitdirectory directory multiple hidden>
+      </div>
+
+      <div class="recent-comics">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+          <h3>Library <span id="current-folder-name" style="color:var(--neon-accent); font-size: 0.9em; font-weight: normal; margin-left: 8px;"></span></h3>
+          <div>
+            <button id="btn-back-folder" class="btn primary-btn hidden" style="padding: 4px 8px; font-size: 0.8rem; margin-right: 8px;">Back</button>
+            <button id="btn-new-folder" class="btn primary-btn" style="padding: 4px 8px; font-size: 0.8rem;">+ Folder</button>
+          </div>
+        </div>
+        <div id="library-grid" class="library-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reader View -->
+  <div id="reader-view" class="view">
+    <!-- Floating Top Toolbar -->
+    <header class="toolbar top-toolbar glass-panel">
+      <div class="toolbar-left">
+        <button id="btn-back" class="icon-btn" title="Back to Library"><i class="material-icons-round">arrow_back</i></button>
+        <h2 id="comic-title">Loading...</h2>
+      </div>
+      <div class="toolbar-right">
+        <div class="layout-toggles">
+          <button id="layout-single" class="icon-btn active" title="Single Page"><i class="material-icons-round">crop_portrait</i></button>
+          <button id="layout-double" class="icon-btn" title="Double Page"><i class="material-icons-round">menu_book</i></button>
+          <button id="layout-strip" class="icon-btn" title="Long Strip"><i class="material-icons-round">view_stream</i></button>
+        </div>
+        <div class="separator"></div>
+        <button id="btn-fit-width" class="icon-btn" title="Fit Width"><i class="material-icons-round">swap_horiz</i></button>
+        <button id="btn-fit-height" class="icon-btn active" title="Fit Height"><i class="material-icons-round">swap_vert</i></button>
+        <div class="separator"></div>
+        <button id="btn-fullscreen" class="icon-btn" title="Fullscreen"><i class="material-icons-round">fullscreen</i></button>
+      </div>
+    </header>
+
+    <!-- Reader Area -->
+    <main id="reader-area" class="reader-area single-layout fit-height">
+      <!-- Pages appended here -->
+    </main>
+
+    <!-- Floating Bottom Toolbar -->
+    <footer class="toolbar bottom-toolbar glass-panel">
+      <button id="btn-prev" class="icon-btn" title="Previous Page"><i class="material-icons-round">chevron_left</i></button>
+      
+      <div class="thumbnail-slider-container">
+        <input type="range" id="page-slider" min="1" max="100" value="1" class="slider">
+        <div id="slider-tooltip" class="slider-tooltip">Page 1</div>
+        <div id="thumbnail-preview" class="thumbnail-preview">
+          <img src="" alt="Page Preview">
+        </div>
+      </div>
+      
+      <span id="page-indicator" class="page-indicator">1 / 100</span>
+      <button id="btn-next" class="icon-btn" title="Next Page"><i class="material-icons-round">chevron_right</i></button>
+    </footer>
+    
+    <!-- Loupe Magnifier -->
+    <div id="loupe" class="loupe hidden">
+      <div class="loupe-inner"></div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+      <div class="spinner"></div>
+      <p id="loading-text">Parsing file...</p>
+    </div>
+  </div>
+
+  <!-- Dependencies -->
+  <!-- JSZip -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- unrar.js wrapper -->
+  <script src="https://cdn.jsdelivr.net/npm/unrar-js@0.2.2/unrar.js"></script>
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+  <!-- Dexie.js -->
+  <script src="https://unpkg.com/dexie@3.2.4/dist/dexie.js"></script>
+  
+  <!-- App Logic -->
+  <script src="js/db.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
